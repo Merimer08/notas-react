@@ -1,0 +1,5 @@
+{
+  "name": "React Note Manager",
+  "description": "A sleek and modern note management application built with React and Tailwind CSS, designed to interact with a Laravel API. It allows users to create, view, edit, and delete their personal notes with an intuitive interface.",
+  "requestFramePermissions": []
+}
