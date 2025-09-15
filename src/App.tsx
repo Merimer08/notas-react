@@ -1,6 +1,6 @@
 
 import React, { useState, useCallback } from 'react';
-import { useNotes } from './hooks/useNotes';
+import { useNotes } from './src/hooks/useNotes';
 import type { Note, Tag } from './types';
 import Header from './components/Header';
 import NoteCard from './components/NoteCard';

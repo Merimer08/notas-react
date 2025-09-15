@@ -1,24 +1,23 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { Note, Tag } from '../types';
-import * as api from '../services/api';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '@/auth/AuthContext';
+import type { Note, Tag } from '@/types';
+import * as api from '@/services/api';
 
-type InTag = Omit<Tag, 'id'>; // si tu UI genera {name}, lo convertimos a string[]
+type InTag = Omit<Tag, 'id'>;
 
 export const useNotes = () => {
   const { token } = useAuth();
 
   const [notes, setNotes] = useState<Note[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // filtros/paginación
-  const [q, setQ] = useState<string>('');
+  const [q, setQ] = useState('');
   const [tags, setTags] = useState<string[]>([]);
-  const [page, setPage] = useState<number>(1);
-  const [perPage, setPerPage] = useState<number>(10);
-  const [total, setTotal] = useState<number>(0);
-  const [lastPage, setLastPage] = useState<number>(1);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [total, setTotal] = useState(0);
+  const [lastPage, setLastPage] = useState(1);
 
   const fetchNotes = useCallback(async () => {
     if (!token) { setIsLoading(false); return; }
@@ -29,9 +28,9 @@ export const useNotes = () => {
       setNotes(res.data);
       setTotal(res.meta.total);
       setLastPage(res.meta.last_page);
-    } catch (err) {
+    } catch (e) {
       setError('Failed to fetch notes.');
-      console.error(err);
+      console.error(e);
     } finally {
       setIsLoading(false);
     }
@@ -42,44 +41,40 @@ export const useNotes = () => {
   const addNote = useCallback(async (noteData: { title: string; content: string; tags: InTag[] }) => {
     if (!token) return;
     try {
-      // convertir [{name}] -> ["name"]
       const payload = { ...noteData, tags: (noteData.tags ?? []).map(t => t.name) };
       const newNote = await api.createNote(token, payload);
-      // opcional: refrescar o insertar arriba
       setNotes(prev => [newNote, ...prev]);
       setTotal(t => t + 1);
-    } catch (err) {
+    } catch (e) {
       setError('Failed to create note.');
-      console.error(err);
+      console.error(e);
     }
   }, [token]);
 
   const updateNoteCb = useCallback(async (
-    noteId: number,
+    id: number,
     noteData: Omit<Note, 'created_at' | 'updated_at' | 'tags'> & { tags: InTag[] }
   ) => {
     if (!token) return;
     try {
       const payload = { ...noteData, tags: (noteData.tags ?? []).map(t => t.name) };
-      const updatedNote = await api.updateNote(token, noteId, payload);
-      setNotes(prev =>
-        prev.map(n => (n.id === noteId ? updatedNote : n))
-      );
-    } catch (err) {
+      const updated = await api.updateNote(token, id, payload);
+      setNotes(prev => prev.map(n => (n.id === id ? updated : n)));
+    } catch (e) {
       setError('Failed to update note.');
-      console.error(err);
+      console.error(e);
     }
   }, [token]);
 
-  const deleteNoteCb = useCallback(async (noteId: number) => {
+  const deleteNoteCb = useCallback(async (id: number) => {
     if (!token) return;
     try {
-      await api.deleteNote(token, noteId);
-      setNotes(prev => prev.filter(n => n.id !== noteId));
+      await api.deleteNote(token, id);
+      setNotes(prev => prev.filter(n => n.id !== id));
       setTotal(t => Math.max(0, t - 1));
-    } catch (err) {
+    } catch (e) {
       setError('Failed to delete note.');
-      console.error(err);
+      console.error(e);
     }
   }, [token]);
 
@@ -87,7 +82,6 @@ export const useNotes = () => {
     notes, isLoading, error,
     addNote, updateNote: updateNoteCb, deleteNote: deleteNoteCb,
     fetchNotes,
-    // filtros/paginación expuestos por si los necesitas en UI:
     q, setQ, tags, setTags, page, setPage, perPage, setPerPage, total, lastPage,
   };
 };

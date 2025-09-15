@@ -1,7 +1,7 @@
-const API = import.meta.env.VITE_API_URL;
+const AUTH_API = import.meta.env.VITE_AUTH_URL;
 
 export async function apiLogin(email: string, password: string) {
-  const res = await fetch(`${API}/login`, {
+  const res = await fetch(`${AUTH_API.replace(/\/$/, '')}/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
@@ -12,7 +12,8 @@ export async function apiLogin(email: string, password: string) {
 }
 
 export async function apiMe(token: string) {
-  const res = await fetch(`${API}/user`, {
+  const API_V1 = import.meta.env.VITE_API_URL;
+  const res = await fetch(`${API_V1.replace(/\/$/, '')}/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error('Not authenticated');
@@ -20,8 +21,9 @@ export async function apiMe(token: string) {
 }
 
 export async function apiLogout(token: string) {
-  await fetch(`${API}/logout`, {
+  const res = await fetch(`${AUTH_API.replace(/\/$/, '')}/logout`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   });
+  if (!res.ok) throw new Error('Logout failed');
 }
